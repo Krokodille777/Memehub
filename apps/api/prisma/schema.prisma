@@ -11,3 +11,138 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model Category {
+  id          Int     @id @default(autoincrement())
+  slug        String  @unique @db.VarChar(50)
+  name        String  @db.VarChar(50)
+  description String? @db.VarChar(500)
+  memes       Meme[]
+
+  @@map("categories")
+}
+
+model Tag {
+  id    Int       @id @default(autoincrement())
+  slug  String    @unique @db.VarChar(30)
+  name  String    @db.VarChar(50)
+  memes MemeTag[]
+}
+
+model MemeTag {
+  memeId Int
+  tagId  Int
+  meme   Meme @relation(fields: [memeId], references: [id], onDelete: Cascade)
+  tag    Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([memeId, tagId])
+}
+
+model Vote {
+  id        Int      @id @default(autoincrement())
+  memeId    Int
+  userId    Int
+  value     Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  meme Meme @relation(fields: [memeId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([memeId, userId])
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  memeId    Int
+  userId    Int
+  content   String   @db.VarChar(500)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  meme Meme @relation(fields: [memeId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([memeId, createdAt])
+}
+
+model Report {
+  id        Int          @id @default(autoincrement())
+  memeId    Int
+  userId    Int
+  reason    String       @db.VarChar(500)
+  status    ReportStatus @default(OPEN)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  meme Meme @relation(fields: [memeId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([memeId, userId])
+}
+
+enum Role {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum MemeStatus {
+  PUBLISHED
+  HIDDEN
+  REMOVED
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  REJECTED
+}
+
+model User {
+  id           Int    @id @default(autoincrement())
+  username     String @unique @db.VarChar(32)
+  email        String @unique @db.VarChar(255)
+  passwordHash String @db.VarChar(255)
+
+  role      Role     @default(USER)
+  avatarUrl String?  @db.VarChar(255)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memes    Meme[]
+  votes    Vote[]
+  comments Comment[]
+  reports  Report[]
+}
+
+model Meme {
+  id          Int     @id @default(autoincrement())
+  title       String  @db.VarChar(100)
+  description String? @db.VarChar(500)
+  imageKey    String  @db.VarChar(255)
+  width       Int
+  height      Int
+  mimeType    String  @db.VarChar(50)
+  fileHash    String  @db.VarChar(64)
+
+  score         Int @default(0)
+  commentsCount Int @default(0)
+
+  status     MemeStatus @default(PUBLISHED)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  category   Category   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  categoryId Int        @map("category_id")
+  author     User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId   Int        @map("author_id")
+  tags       MemeTag[]
+  votes      Vote[]
+  comments   Comment[]
+  reports    Report[]
+
+  @@index([categoryId, createdAt(sort: Desc)]) //лентв категории, сортировки "new"
+  @@index([score(sort: Desc), createdAt(sort: Desc)]) // сортировка "top"
+  @@index([authorId, createdAt]) // профиль автора + проверка "5 постов в минуту"
+  @@index([fileHash]) // поиск дубликатов
+}
