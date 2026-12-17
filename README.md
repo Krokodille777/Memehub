@@ -1,2 +1,3 @@
 # Memehub
-A platform people can upload memes to. 
+
+A platform people can upload memes to.
