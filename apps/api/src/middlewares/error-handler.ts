@@ -2,6 +2,7 @@ import { AppError } from '../lib/errors.js';
 import type { Request, Response, NextFunction } from 'express';
 import { logger } from '../lib/logger.js';
 import { ZodError } from 'zod';
+import { Prisma } from '../generated/prisma/client.js';
 
 export function errorHandler(err: unknown, _req: Request, _res: Response, _next: NextFunction) {
   if (err instanceof AppError) {
@@ -23,6 +24,15 @@ export function errorHandler(err: unknown, _req: Request, _res: Response, _next:
         code: 'VALIDATION_ERROR',
         message: 'Validation failed',
         details: details,
+      },
+    });
+  } else if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+    // Нарушение уникальности: например, двое одновременно регистрируют один username
+    logger.warn(err);
+    _res.status(409).json({
+      error: {
+        code: 'CONFLICT',
+        message: 'Resource already exists',
       },
     });
   } else {
