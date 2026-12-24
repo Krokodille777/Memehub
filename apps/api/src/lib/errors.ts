@@ -1,54 +1,57 @@
 export class AppError extends Error {
-  code: string;
-  statusCode: number;
+  readonly statusCode: number;
+  readonly code: string;
 
-  constructor(statusCode: number, code: string, message: string) {
-    super(message);
+  constructor(statusCode: number, code: string, message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = new.target.name;
     this.statusCode = statusCode;
     this.code = code;
-    Error.captureStackTrace(this, this.constructor);
-  }
-}
-
-export class NotFoundError extends AppError {
-  constructor(message: string = 'Resource not found') {
-    super(404, 'NOT_FOUND', message);
-  }
-}
-
-export class ForbiddenError extends AppError {
-  constructor(message: string = 'Forbidden') {
-    super(403, 'FORBIDDEN', message);
-  }
-}
-
-export class TooManyRequestsError extends AppError {
-  constructor(message: string = 'Too many requests') {
-    super(429, 'TOO_MANY_REQUESTS', message);
-  }
-}
-
-export class InternalServerError extends AppError {
-  constructor(message: string = 'Internal server error') {
-    super(500, 'INTERNAL_SERVER_ERROR', message);
-  }
-}
-
-export class UnauthorizedError extends AppError {
-  constructor(message: string = 'Unauthorized') {
-    super(401, 'UNAUTHORIZED', message);
   }
 }
 
 export class BadRequestError extends AppError {
-  constructor(message: string = 'Bad request') {
-    super(400, 'BAD_REQUEST', message);
+  constructor(message = 'Bad request', options?: ErrorOptions) {
+    super(400, 'BAD_REQUEST', message, options);
+  }
+}
+
+export class UnauthorizedError extends AppError {
+  constructor(message = 'Unauthorized') {
+    super(401, 'UNAUTHORIZED', message);
+  }
+}
+
+export class ForbiddenError extends AppError {
+  constructor(message = 'Forbidden') {
+    super(403, 'FORBIDDEN', message);
+  }
+}
+
+export class NotFoundError extends AppError {
+  constructor(message = 'Resource not found') {
+    super(404, 'NOT_FOUND', message);
   }
 }
 
 export class ConflictError extends AppError {
-  constructor(message: string = 'Conflict') {
+  constructor(message = 'Conflict') {
     super(409, 'CONFLICT', message);
+  }
+}
+
+export class PayloadTooLargeError extends AppError {
+  constructor(message = 'Payload too large') {
+    super(413, 'PAYLOAD_TOO_LARGE', message);
+  }
+}
+
+export class TooManyRequestsError extends AppError {
+  // Через сколько секунд можно повторить запрос
+  readonly retryAfter: number;
+
+  constructor(retryAfter: number, message = 'Too many requests') {
+    super(429, 'TOO_MANY_REQUESTS', message);
+    this.retryAfter = retryAfter;
   }
 }

@@ -1,49 +1,45 @@
-import express from "express";
-import type { Express } from "express";
-import session from "express-session";
-import {RedisStore} from "connect-redis";
-import helmet from "helmet";
-import cors from "cors";
-import { pinoHttp } from "pino-http";
-import { healthRouter } from "./routes/health.js";
-import { authRouter } from "./routes/auth.js";
-import { env } from "./config/env.js";
-import { notFound } from "./middlewares/not-found.js";
-import { errorHandler } from "./middlewares/error-handler.js";
-import { logger } from "./lib/logger.js";
-import { redis } from "./lib/redis.js";
-
-
+import cors from 'cors';
+import express from 'express';
+import type { Express } from 'express';
+import helmet from 'helmet';
+import { pinoHttp } from 'pino-http';
+import { env } from './config/env.js';
+import { logger } from './lib/logger.js';
+import { UPLOAD_DIR } from './lib/storage.js';
+import { errorHandler } from './middlewares/error-handler.js';
+import { notFound } from './middlewares/not-found.js';
+import { globalLimit } from './middlewares/rate-limit.js';
+import { sessionMiddleware } from './middlewares/session.js';
+import { authRouter } from './routes/auth.js';
+import { categoriesRouter } from './routes/categories.js';
+import { commentsRouter } from './routes/comments.js';
+import { healthRouter } from './routes/health.js';
+import { memesRouter } from './routes/memes.js';
 
 export function createApp(): Express {
-    const app = express();
+  const app = express();
 
-    app.use(helmet());
-    app.use(cors({
-        origin: env.WEB_ORIGIN,
-        credentials: true
-    }));
-    app.use(express.json({ limit: '100kb' }));
+  // Логгер первым, чтобы в лог попадали и запросы, отклонённые другими middleware
+  app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === '/api/health' } }));
+  app.use(helmet());
+  app.use(cors({ origin: env.WEB_ORIGIN, credentials: true }));
 
-    app.use(session({
-        store: new RedisStore({ client: redis, prefix: "sess:"}),
-        name: "sid",
-        secret: env.SESSION_SECRET,
-        resave: false,
-        saveUninitialized: false,
-        cookie: {
-            httpOnly: true,
-            sameSite: "lax",
-            secure: env.NODE_ENV === "production",
-            maxAge: 1000 * 60 * 60 * 24 * 7 // 7 days
-        },
-    }));
+  // Health-check и картинки не требуют сессии и не расходуют лимит запросов.
+  // immutable: имя файла — UUID, его содержимое никогда не меняется
+  app.use('/api', healthRouter);
+  app.use('/api/uploads', express.static(UPLOAD_DIR, { maxAge: '30d', immutable: true }));
 
-    app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === '/health' } }));
-    app.use('/api', healthRouter);
-    app.use('/api/auth', authRouter);
-    app.use(notFound);
-    app.use(errorHandler);
+  app.use('/api', globalLimit.middleware);
+  app.use(express.json({ limit: '100kb' }));
+  app.use(sessionMiddleware);
 
-    return app;
+  app.use('/api/auth', authRouter);
+  app.use('/api/categories', categoriesRouter);
+  app.use('/api/memes', memesRouter);
+  app.use('/api/comments', commentsRouter);
+
+  app.use(notFound);
+  app.use(errorHandler);
+
+  return app;
 }

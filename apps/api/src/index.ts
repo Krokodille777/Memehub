@@ -1,64 +1,53 @@
 import { createApp } from './app.js';
-import {env} from './config/env.js';
+import { env } from './config/env.js';
 import { logger } from './lib/logger.js';
 import { prisma } from './lib/prisma.js';
 import { redis } from './lib/redis.js';
+import { ensureUploadDir } from './lib/storage.js';
 
+const SHUTDOWN_TIMEOUT_MS = 10_000;
 
-
-const app = createApp();
-
+await ensureUploadDir();
 await redis.connect();
 
-const server = app.listen(env.PORT, (error) => {
-    if (error) {
-        logger.fatal(error)
-        process.exit(1);
-    }
-    else {
-        logger.info("Server started to listen on port " + env.PORT)
-    }
-})
+const server = createApp().listen(env.PORT, (error) => {
+  if (error) {
+    logger.fatal(error, 'Failed to start server');
+    process.exit(1);
+  }
+  logger.info(`API listening on http://localhost:${env.PORT}`);
+});
 
 let shuttingDown = false;
-function shutdown(signal: string){
-    // Проверка в самом начале: второй вызов server.close() упал бы с ERR_SERVER_NOT_RUNNING
-    if (shuttingDown) {
-        logger.warn("Shutdown already in progress, ignoring signal: " + signal);
-        return;
-    }
-    shuttingDown = true;
 
-    logger.info("Received signal to terminate: " + signal);
-    server.close(async (error) => {
-        if (error) {
-            logger.error(error);
-            process.exit(1);
-        }
-        else {
-            logger.info("Server closed successfully");
-            try {
-                await prisma.$disconnect();
-                await redis.quit();
-                logger.info("Database connection closed successfully");
-                process.exit(0);
-            } catch (dbError) {
-                logger.error(dbError);
-                process.exit(1);
-            }
-        }
-    });
-     setTimeout(() => process.exit(1), 10000).unref();
+function shutdown(reason: string, exitCode = 0) {
+  // Второй вызов server.close() упал бы с ERR_SERVER_NOT_RUNNING
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info(`Shutting down: ${reason}`);
+
+  // Страховка на случай, если какой-то запрос завис
+  setTimeout(() => process.exit(1), SHUTDOWN_TIMEOUT_MS).unref();
+
+  server.close(async () => {
+    try {
+      await Promise.all([prisma.$disconnect(), redis.close()]);
+      logger.info('Shutdown complete');
+      process.exit(exitCode);
+    } catch (error) {
+      logger.error(error, 'Shutdown failed');
+      process.exit(1);
+    }
+  });
 }
 
-process.on("SIGINT", () => shutdown("SIGINT"));
-process.on("SIGTERM", () => shutdown("SIGTERM"));
-// Ошибку передаём первым аргументом — так pino сохранит сообщение и стек
-process.on("uncaughtException", (error) => {
-    logger.fatal(error, "Uncaught Exception");
-    shutdown("uncaughtException");
-    });
-process.on("unhandledRejection", (reason) => {
-    logger.fatal(reason, "Unhandled Rejection");
-    shutdown("unhandledRejection");
-    });
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('uncaughtException', (error) => {
+  logger.fatal(error, 'Uncaught exception');
+  shutdown('uncaughtException', 1);
+});
+process.on('unhandledRejection', (reason) => {
+  logger.fatal(reason, 'Unhandled rejection');
+  shutdown('unhandledRejection', 1);
+});
