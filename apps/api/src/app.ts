@@ -18,6 +18,8 @@ import { memesRouter } from './routes/memes.js';
 
 export function createApp(): Express {
   const app = express();
+  // Для корректной работы сессий за обратным прокси (например, в Docker)
+  app.set('trust proxy', 1);
 
   // Логгер первым, чтобы в лог попадали и запросы, отклонённые другими middleware
   app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === '/api/health' } }));

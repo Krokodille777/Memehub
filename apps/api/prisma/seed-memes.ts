@@ -1,0 +1,170 @@
+export interface SeedMeme {
+  title: string;
+  description?: string;
+  category: string;
+  tags: string[];
+  author: string;
+  image: string; // файл из prisma/seed-images
+  hoursAgo: number;
+  upvotes: number;
+  downvotes: number;
+  comments: { author: string; content: string }[];
+}
+
+// Стартовые мемы для ручной проверки. Набор подобран так, чтобы были все категории, разный
+// возраст и рейтинг (в том числе отрицательный), широкая, очень высокая и анимированная картинки
+export const SEED_MEMES: SeedMeme[] = [
+  {
+    title: 'Деплой у п’ятницю ввечері',
+    description: 'Кіт тягнеться лапою до кнопки Deploy, а на моніторі вже три помилки.',
+    category: 'it',
+    tags: ['деплой', 'п’ятниця', 'робота'],
+    author: 'user2',
+    image: 'friday-deploy.webp',
+    hoursAgo: 2,
+    upvotes: 7,
+    downvotes: 0,
+    comments: [
+      { author: 'user3', content: 'Відкату немає, але ви тримайтеся.' },
+      { author: 'user1', content: 'Хто апрувнув цей пул-реквест?' },
+      { author: 'user2', content: 'Кіт і апрувнув.' },
+    ],
+  },
+  {
+    title: 'У мене все працює',
+    description: 'Кіт за ноутбуком упевнений, що проблема не в його коді.',
+    category: 'it',
+    tags: ['баги', 'робота'],
+    author: 'user3',
+    image: 'works-on-my-machine.webp',
+    hoursAgo: 30,
+    upvotes: 6,
+    downvotes: 1,
+    comments: [{ author: 'user5', content: 'Тоді відправляємо клієнту твій ноутбук.' }],
+  },
+  {
+    title: 'Четверта ранку, миска напівпорожня',
+    description: 'Кіт із круглими очима дивиться на миску, у якій видно дно.',
+    category: 'cats',
+    tags: ['коти', 'ранок', 'їжа'],
+    author: 'user4',
+    image: 'empty-bowl.webp',
+    hoursAgo: 5,
+    upvotes: 8,
+    downvotes: 0,
+    comments: [
+      { author: 'user6', content: 'Дно видно — отже, корму немає. Логіка бездоганна.' },
+      { author: 'user7', content: 'Мій будить о третій, тож вам ще пощастило.' },
+    ],
+  },
+  {
+    title: 'Воно саме впало',
+    description: 'Анімація: кіт повільно зсуває склянку зі столу, і вона падає.',
+    category: 'cats',
+    tags: ['коти', 'гіфка'],
+    author: 'user5',
+    image: 'do-not-touch.gif',
+    hoursAgo: 50,
+    upvotes: 5,
+    downvotes: 0,
+    comments: [{ author: 'admin', content: 'Гравітацію ще ніхто не скасовував.' }],
+  },
+  {
+    title: 'Продуктивність протягом семестру',
+    description: 'Графік лежить на нулі з вересня до ночі перед захистом, а потім злітає.',
+    category: 'school',
+    tags: ['навчання', 'дедлайн', 'сесія'],
+    author: 'user6',
+    image: 'semester-chart.webp',
+    hoursAgo: 12,
+    upvotes: 8,
+    downvotes: 0,
+    comments: [
+      { author: 'user2', content: 'Чому тут мій графік без мого дозволу?' },
+      { author: 'user8', content: 'Зате яка похідна наприкінці!' },
+    ],
+  },
+  {
+    title: 'Кіт Шредінгера в понеділок',
+    description: 'Кіт визирає з коробки з написом «Не відкривати»: одне око живе, друге ні.',
+    category: 'science',
+    tags: ['фізика', 'коти', 'понеділок'],
+    author: 'user7',
+    image: 'schrodinger.webp',
+    hoursAgo: 100,
+    upvotes: 6,
+    downvotes: 0,
+    comments: [],
+  },
+  {
+    title: 'Ще одна катка',
+    description: 'О 23:00 кіт бере геймпад, о 05:47 він сидить із червоними очима.',
+    category: 'games',
+    tags: ['ігри', 'сон'],
+    author: 'user8',
+    image: 'one-more-game.webp',
+    hoursAgo: 20,
+    upvotes: 4,
+    downvotes: 2,
+    comments: [{ author: 'user4', content: 'Остання — це завжди не остання.' }],
+  },
+  {
+    title: 'Рівень заряду в понеділок',
+    description: 'Кіт спить усередині батареї, яка за вихідні зарядилася до 3 %.',
+    category: 'life',
+    tags: ['понеділок', 'сон', 'робота'],
+    author: 'user2',
+    image: 'monday-battery.webp',
+    hoursAgo: 200,
+    upvotes: 7,
+    downvotes: 1,
+    comments: [],
+  },
+  {
+    title: 'Вибір фільму на вечір',
+    description: 'На екрані порівняння: три години на вибір фільму і 20 хвилин перегляду до сну.',
+    category: 'movies',
+    tags: ['кіно', 'вечір', 'сон'],
+    author: 'user3',
+    image: 'choosing-a-movie.webp',
+    hoursAgo: 400,
+    upvotes: 3,
+    downvotes: 1,
+    comments: [{ author: 'user7', content: 'Двадцять хвилин — це ще оптимістично.' }],
+  },
+  {
+    title: 'Тренувальна арка',
+    description: 'Кіт із пов’язкою на лобі рішуче кричить на тлі променів.',
+    category: 'anime',
+    tags: ['аніме', 'спорт'],
+    author: 'user4',
+    image: 'training-arc.webp',
+    hoursAgo: 60,
+    upvotes: 5,
+    downvotes: 1,
+    comments: [],
+  },
+  {
+    title: 'Голосуй за кота',
+    description: 'Агітаційний плакат: кіт у червоному метелику махає лапою.',
+    category: 'politics',
+    tags: ['коти', 'вибори'],
+    author: 'user5',
+    image: 'cat-for-president.webp',
+    hoursAgo: 800, // старший за місяць: не потрапляє у фільтр «This month»
+    upvotes: 1,
+    downvotes: 4,
+    comments: [{ author: 'user6', content: 'Де був цей кандидат, коли закінчився корм?' }],
+  },
+  {
+    title: 'Ідеальний план на день',
+    category: 'other',
+    tags: [],
+    author: 'user6',
+    image: 'plan-for-the-day.webp',
+    hoursAgo: 1,
+    upvotes: 2,
+    downvotes: 0,
+    comments: [],
+  },
+];

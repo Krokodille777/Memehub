@@ -25,7 +25,7 @@ function LoadedMeme({ id }: { id: number }) {
 
   if (error instanceof ApiError && error.status === 404) {
     return (
-      <Notice title="This meme is gone" text="Its author or a moderator removed it.">
+      <Notice isPage title="This meme is gone" text="Its author or a moderator removed it.">
         <Link to="/memes" className={buttonStyles.primary}>
           See other memes
         </Link>
@@ -37,7 +37,7 @@ function LoadedMeme({ id }: { id: number }) {
   }
   if (!meme) {
     return (
-      <Notice title="The meme didn’t load" text={errorMessage(error)}>
+      <Notice isPage title="The meme didn’t load" text={errorMessage(error)}>
         <button type="button" onClick={() => void refetch()} className={buttonStyles.primary}>
           Try again
         </button>

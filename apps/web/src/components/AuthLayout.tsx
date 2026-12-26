@@ -22,6 +22,7 @@ export function AuthLayout({ title, other, children }: AuthLayoutProps) {
 
   return (
     <section className="mx-auto w-full max-w-md px-4 pb-16">
+      <title>{`${title} | Memehub`}</title>
       <Cat className="mx-auto -mb-10 block w-52" eyesClosed={isPasswordFocused} />
       <div
         className="border-ink relative rounded-xl border-3 bg-white p-6 sm:p-8"

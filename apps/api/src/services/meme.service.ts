@@ -159,10 +159,12 @@ export async function listMemes(query: FeedQuery, viewerId?: number) {
       : [{ createdAt: 'desc' }, { id: 'desc' }];
 
   const memes = await prisma.meme.findMany({
-    where,
+    // Сам курсор исключаем условием, а не через skip: 1. Если этот мем уже удалён, его нет
+    // в выборке, и skip пропустил бы вместо него следующий
+    where: { ...where, id: { not: query.cursor } },
     orderBy,
     take: query.limit + 1,
-    ...(query.cursor && { cursor: { id: query.cursor }, skip: 1 }),
+    ...(query.cursor && { cursor: { id: query.cursor } }),
     include: memeInclude(viewerId),
   });
 

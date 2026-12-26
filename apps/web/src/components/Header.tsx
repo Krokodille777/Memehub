@@ -8,7 +8,7 @@ import { ProfileMenu } from './ProfileMenu';
 
 export function Header({ showSearch }: { showSearch: boolean }) {
   return (
-    <header className="mx-auto flex w-full max-w-[1500px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-8">
+    <header className="mx-auto flex w-full max-w-[1500px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-8 md:flex-nowrap">
       <Link to="/" className="font-display text-4xl leading-none font-black">
         Memehub
       </Link>
@@ -20,13 +20,15 @@ export function Header({ showSearch }: { showSearch: boolean }) {
             <span className="max-sm:sr-only">Post a meme</span>
           </Link>
         )}
-        <AccountActions />
+        <AccountActions isCompact={showSearch} />
       </nav>
     </header>
   );
 }
 
-function AccountActions() {
+// isCompact: рядом кнопка публикации, и на телефоне обе ссылки в строку не помещаются.
+// Шапка переносилась бы и сдвигала ленту, поэтому остаётся вход: с него есть путь к регистрации
+function AccountActions({ isCompact }: { isCompact: boolean }) {
   const { user, isPending } = useMe();
   const path = useCurrentPath();
   const [params] = useSearchParams();
@@ -42,7 +44,10 @@ function AccountActions() {
       <Link to={signInUrl(next)} className={buttonStyles.ghost}>
         Sign in
       </Link>
-      <Link to={signUpUrl(next)} className={buttonStyles.secondary}>
+      <Link
+        to={signUpUrl(next)}
+        className={`${buttonStyles.secondary} ${isCompact ? 'max-sm:hidden' : ''}`}
+      >
         Sign up
       </Link>
     </>
@@ -52,11 +57,11 @@ function AccountActions() {
 function SearchForm() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const query = parseFilters(params).q ?? '';
+  const { q: query = '', category, sort, period } = parseFilters(params);
 
   function search(form: FormData) {
     const q = String(form.get('q')).trim();
-    void navigate(feedUrl({ q: q.length >= 2 ? q : undefined }));
+    void navigate(feedUrl({ category, sort, period, q: q.length >= 2 ? q : undefined }));
   }
 
   return (

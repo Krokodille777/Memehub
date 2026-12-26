@@ -25,10 +25,11 @@ export async function listComments(memeId: number, query: PaginationQuery) {
   await assertMemePublished(memeId);
 
   const comments = await prisma.comment.findMany({
-    where: { memeId },
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    // Сравниваем id, а не ищем саму запись-курсор: её могли удалить, и список бы оборвался.
+    // id растёт вместе со временем, поэтому порядок остаётся хронологическим
+    where: { memeId, id: { gt: query.cursor } },
+    orderBy: { id: 'asc' },
     take: query.limit + 1,
-    ...(query.cursor && { cursor: { id: query.cursor }, skip: 1 }),
     select: commentSelect,
   });
 

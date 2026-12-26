@@ -55,9 +55,11 @@ export function FeedFilterBar({ filters }: { filters: FeedFilters }) {
           </option>
         ))}
       </select>
+      {/* Отдельная строка сразу, а не после загрузки категорий: иначе лента прыгала бы вниз.
+          От 84rem всё помещается в одну строку */}
       <nav
         aria-label="Categories"
-        className="-mx-4 flex max-w-[100vw] gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
+        className="-mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:w-full sm:flex-wrap sm:px-0 min-[84rem]:w-auto"
       >
         <Link
           to={feedUrl({ ...filters, category: undefined })}

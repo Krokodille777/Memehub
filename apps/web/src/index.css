@@ -24,6 +24,12 @@
     font-language-override: 'RUS';
   }
 
+  /* То же для Safari: он не знает font-language-override. На скринридер это не влияет */
+  html,
+  [lang] {
+    -webkit-locale: 'ru';
+  }
+
   button:not(:disabled),
   select,
   summary {

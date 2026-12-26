@@ -4,7 +4,11 @@ import { Notice } from '../components/Notice';
 export function CrashPage() {
   return (
     <main>
-      <Notice title="This page broke" text="Reload it. If that doesn’t help, go back to the start.">
+      <Notice
+        isPage
+        title="This page broke"
+        text="Reload it. If that doesn’t help, go back to the start."
+      >
         <div className="flex gap-3">
           <button
             type="button"

@@ -1,6 +1,9 @@
+import { existsSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+
+if (existsSync('../../.env')) process.loadEnvFile('../../.env');
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -9,7 +12,7 @@ export default defineConfig({
     port: 5173,
     // Запросы фронта на /api уходят на бэкенд — не нужен CORS в разработке
     proxy: {
-      '/api': 'http://localhost:3000',
+      '/api': `http://localhost:${process.env.PORT ?? 3000}`,
     },
   },
 });

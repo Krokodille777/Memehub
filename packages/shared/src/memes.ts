@@ -8,11 +8,11 @@ export const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 export const MAX_TAGS = 5;
 export const MAX_TAG_LENGTH = 30;
 
-// "Cats, funny, cats" → ['cats', 'funny']
+// "Cats, #funny, cats" → ['cats', 'funny']. Решётку перед тегом рисует интерфейс
 function parseTags(value: string): string[] {
   const tags = value
     .split(',')
-    .map((tag) => tag.trim().toLowerCase())
+    .map((tag) => tag.trim().replace(/^#+/, '').trim().toLowerCase())
     .filter(Boolean);
   return [...new Set(tags)];
 }

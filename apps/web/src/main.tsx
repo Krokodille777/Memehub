@@ -8,6 +8,10 @@ import { RouterProvider } from 'react-router/dom';
 import { queryClient } from './lib/query-client';
 import { router } from './router';
 
+// Заголовок из index.html нужен до запуска React. Дальше <title> задаёт каждая страница,
+// а два элемента <title> в документе — ошибка разметки
+document.querySelector('title')?.remove();
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

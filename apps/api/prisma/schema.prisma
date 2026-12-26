@@ -141,6 +141,7 @@ model Meme {
   comments   Comment[]
   reports    Report[]
 
+  @@index([createdAt(sort: Desc), id(sort: Desc)]) // общая лента "new" и кандидаты для "hot"
   @@index([categoryId, createdAt(sort: Desc)]) //лентв категории, сортировки "new"
   @@index([score(sort: Desc), createdAt(sort: Desc)]) // сортировка "top"
   @@index([authorId, createdAt]) // профиль автора + проверка "5 постов в минуту"

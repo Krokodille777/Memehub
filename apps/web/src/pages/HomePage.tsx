@@ -4,6 +4,7 @@ import { Cat } from '../components/Cat';
 export function HomePage() {
   return (
     <section className="flex flex-1 flex-col items-center overflow-hidden px-4 pb-10 text-center">
+      <title>Memehub</title>
       {/* Девиз и картинка вместе складываются в мем: верхний текст, кот, нижний текст */}
       <div className="flex w-full flex-1 flex-col items-center justify-center">
         <h1 className="contents">

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { LoginInput, RegisterInput } from '@memehub/shared';
 import argon2 from 'argon2';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -43,19 +44,22 @@ export async function register(input: RegisterInput) {
   });
 }
 
+// Не подходит ни к одному паролю. С ним вход по неизвестной почте длится столько же,
+// сколько по известной, и время ответа не выдаёт, кто зарегистрирован
+const dummyHash = argon2.hash(randomUUID());
+
 export async function login(input: LoginInput) {
   const user = await prisma.user.findUnique({
     where: { email: input.email },
     select: { ...publicUserSelect, passwordHash: true },
   });
-  if (!user) {
+  const hash = user?.passwordHash ?? (await dummyHash);
+  const isPasswordValid = await argon2.verify(hash, input.password);
+  if (!user || !isPasswordValid) {
     throw new UnauthorizedError('Invalid email or password');
   }
 
   // Отделяем хэш, чтобы он не ушёл клиенту
-  const { passwordHash, ...publicUser } = user;
-  if (!(await argon2.verify(passwordHash, input.password))) {
-    throw new UnauthorizedError('Invalid email or password');
-  }
+  const { passwordHash: _passwordHash, ...publicUser } = user;
   return publicUser;
 }
