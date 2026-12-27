@@ -30,3 +30,6 @@ uploads/
 !.vscode/settings.json
 .DS_Store
 Thumbs.db
+
+# Word lock files (exist while a document is open)
+~$*
