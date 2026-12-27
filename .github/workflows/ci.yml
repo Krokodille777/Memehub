@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: memehub
+          POSTGRES_PASSWORD: memehub
+          POSTGRES_DB: memehub
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U memehub"
+          --health-interval 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+    env:
+      DATABASE_URL: postgres://memehub:memehub@localhost:5432/memehub
+      REDIS_URL: redis://localhost:6379
+      SESSION_SECRET: only-for-ci-only-for-ci-only-for-ci
+      WEB_ORIGIN: http://localhost:5173
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @memehub/api db:generate
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm --filter @memehub/api db:deploy
+      - run: pnpm --filter @memehub/api exec vitest run
