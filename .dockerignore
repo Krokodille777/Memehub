@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+**/uploads
+**/generated
+**/*.tsbuildinfo
+.git
+.env
+docs
